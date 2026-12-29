@@ -1,4 +1,7 @@
 #include <SDL.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include "harness.h"
 #include "harness/config.h"
@@ -129,6 +132,14 @@ static int is_only_key_modifier(int modifier_flags, int flag_check) {
 static void SDL2_Harness_ProcessWindowMessages(void) {
     SDL_Event event;
 
+#ifdef __EMSCRIPTEN__
+    // Input-only loops can run without swapping frames. Let the browser dispatch events.
+    static Uint32 last_yield;
+    if (SDL2_GetTicks() - last_yield >= 16) {
+        emscripten_sleep(0);
+        last_yield = SDL2_GetTicks();
+    }
+#endif
     while (SDL2_PollEvent(&event)) {
         switch (event.type) {
         case SDL_KEYDOWN:

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dethrace • Carmageddon demo</title>
+  <style>
+    :root { color-scheme: dark; background: #101010; color: #faf5e9; font: 16px system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    main { width: min(94vw, 960px, 116vh); text-align: center; }
+    h1 { margin: 0; font: italic 1000 clamp(36px, 10vw, 92px)/1 system-ui; letter-spacing: -.06em; text-transform: uppercase; }
+    small { display: block; margin: 12px 0 36px; letter-spacing: .24em; text-transform: uppercase; }
+    canvas { width: 100%; aspect-ratio: 4/3; outline: none; background: black; image-rendering: pixelated; }
+    canvas:fullscreen { object-fit: contain; }
+    button { background: #ffb431; color: #17130c; font: bold 1rem system-ui; padding: .7em 2em; border: none; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: wait; }
+    p { color: #b8b5ad; font-size: .9rem; }
+    #fullscreen { margin-top: .5em; background: #292929; color: inherit; }
+  </style>
+</head>
+<body>
+<main>
+  <section id="setup">
+    <h1>Dethrace</h1>
+    <small>Carmageddon demo</small>
+    <button id="play" disabled>Play demo</button>
+  </section>
+  <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Dethrace" hidden></canvas>
+  <button id="fullscreen" hidden>Fullscreen</button>
+  <p id="message" role="status">Loading demo…</p>
+  <p>Arrow keys to drive and navigate · Enter to select · Esc to go back</p>
+</main>
+<script>
+  const game = document.getElementById('canvas');
+  const playButton = document.getElementById('play');
+  const expand = document.getElementById('fullscreen');
+  const message = document.getElementById('message');
+  function failed() {
+    message.textContent = 'Could not run the demo. Reload to try again.';
+  }
+  window.addEventListener('error', failed, true);
+  window.addEventListener('unhandledrejection', failed);
+  game.oncontextmenu = event => event.preventDefault();
+  expand.onclick = () => {
+    game.focus();
+    game.requestFullscreen();
+  };
+  var Module = {
+    canvas: game,
+    noInitialRun: true,
+    onAbort: failed,
+    setStatus(text) {
+      if (text && playButton.disabled) message.textContent = text;
+    },
+    onRuntimeInitialized() {
+      message.textContent = '';
+      playButton.disabled = false;
+    }
+  };
+  playButton.onclick = () => {
+    document.getElementById('setup').hidden = true;
+    game.hidden = false;
+    expand.hidden = !document.fullscreenEnabled;
+    game.focus();
+    Module.callMain(['--window']);
+  };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

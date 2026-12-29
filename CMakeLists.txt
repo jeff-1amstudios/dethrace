@@ -47,6 +47,10 @@ option(DETHRACE_PLATFORM_SDL3 "Support SDL 3 platform driver" OFF)
 
 option(MSVC_42_FOR_RECCMP "Build with MSVC 4.2 to match assembly" OFF)
 
+if(EMSCRIPTEN)
+    set(DETHRACE_3DFX_PATCH OFF)
+endif()
+
 if(MSVC_42_FOR_RECCMP)
     set(DETHRACE_FIX_BUGS OFF)
     set(DETHRACE_3DFX_PATCH OFF)
@@ -110,10 +114,15 @@ if(DETHRACE_PLATFORM_SDL1)
 endif()
 
 if(DETHRACE_PLATFORM_SDL2)
-    find_package(SDL2 CONFIG)
-
-    if(NOT SDL2_FOUND)
-        find_package(SDL2 MODULE REQUIRED)
+    if(EMSCRIPTEN)
+        add_library(SDL2::SDL2 INTERFACE IMPORTED)
+        target_compile_options(SDL2::SDL2 INTERFACE -sUSE_SDL=2)
+        target_link_options(SDL2::SDL2 INTERFACE -sUSE_SDL=2)
+    else()
+        find_package(SDL2 CONFIG)
+        if(NOT SDL2_FOUND)
+            find_package(SDL2 MODULE REQUIRED)
+        endif()
     endif()
 
     list(APPEND DETHRACE_PLATFORMS SDL2)
@@ -166,4 +175,8 @@ endif()
 
 if(DETHRACE_INSTALL)
     include(InstallConfig)
+endif()
+
+if(NOT MSVC_42_FOR_RECCMP)
+    include(Web)
 endif()

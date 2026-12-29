@@ -56,6 +56,36 @@ Once cmake has generated the build files for your platform, run the build. For e
 make
 ```
 
+### Browser build (WebAssembly)
+
+With Emscripten on your PATH and submodules initialized, run these commands from the repository root.
+
+```sh
+cmake -S . -B build
+cmake --build build --target run-web
+```
+
+Open [dethrace.html](http://localhost:8000/dethrace.html) and click **Play demo**.
+The server uses Python 3 and listens on localhost. Stop it with Ctrl+C.
+Set `-DDETHRACE_WEB_PORT=8080` when configuring to change the port.
+
+To build without starting a server, use `cmake --build build --target web` or its alias `wasm`.
+The web target uses a separate Emscripten build in `build/web`. It downloads the
+original Carmageddon demo to `build/web/carmdemo.zip` and reuses it after verifying
+its SHA-256 checksum. You can also place the linked ZIP there before building.
+Only the files in `build/web/site/` are needed for hosting. Serve them together over HTTP.
+
+For a web-only build without native SDL, use the Emscripten toolchain directly.
+
+```sh
+emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release
+cmake --build build-web --target run-web --parallel
+```
+
+This places the ZIP in `build-web/` and the site in `build-web/site/`.
+The browser build uses SDL2 and software rendering. LAN multiplayer is unavailable,
+and changes to game settings last only until the page reloads.
+
 ## Running the game
 
 Dethrace does not ship with any content. You'll need access to the data from the original game. If you don't have an original CD then you can [buy Carmageddon from GoG.com](https://www.gog.com/game/carmageddon_max_pack).
