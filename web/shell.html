@@ -45,6 +45,29 @@
     game.focus();
     game.requestFullscreen();
   };
+  // Keep the demo assets in memory. Only user files belong in IndexedDB.
+  async function restoreUserFiles() {
+    const fs = Module.FS;
+    const profile = '/dethrace';
+    fs.mkdir(profile);
+    fs.mount(Module.IDBFS, { autoPersist: true }, profile);
+    fs.mount(Module.IDBFS, { autoPersist: true }, '/DATA/SAVEGAME');
+    await new Promise((resolve, reject) => {
+      fs.syncfs(true, error => error ? reject(error) : resolve());
+    });
+
+    // Seed missing files from the demo, then let the game use its usual paths.
+    const saved = fs.readdir(profile);
+    for (const name of fs.readdir('/DATA')) {
+      if (!/^(OPTIONS|KEYMAP_[0-9])\.TXT$/i.test(name)) continue;
+      const path = '/DATA/' + name;
+      const target = profile + '/' + name;
+      if (!saved.includes(name)) fs.writeFile(target, fs.readFile(path));
+      fs.unlink(path);
+      fs.symlink(target, path);
+    }
+  }
+
   var Module = {
     canvas: game,
     noInitialRun: true,
@@ -52,8 +75,15 @@
     setStatus(text) {
       if (text && playButton.disabled) message.textContent = text;
     },
-    onRuntimeInitialized() {
-      message.textContent = '';
+    async onRuntimeInitialized() {
+      message.textContent = 'Restoring settings…';
+      try {
+        await restoreUserFiles();
+        message.textContent = '';
+      } catch (error) {
+        console.warn('Browser storage unavailable', error);
+        message.textContent = 'Storage unavailable. Changes will last only for this session.';
+      }
       playButton.disabled = false;
     }
   };

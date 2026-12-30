@@ -21,7 +21,7 @@ if(EMSCRIPTEN)
     target_link_options(dethrace PRIVATE
         -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=134217728 -sSTACK_SIZE=8388608
         -sCASE_INSENSITIVE_FS=1 -sASYNCIFY=1 -sASYNCIFY_STACK_SIZE=131072
-        -sEMULATE_FUNCTION_POINTER_CASTS=1 -sEXPORTED_RUNTIME_METHODS=callMain
+        -sEMULATE_FUNCTION_POINTER_CASTS=1 -lidbfs.js -sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS
         "--shell-file=${shell}" "--preload-file=${web_dir}/DATA@/DATA"
         "--exclude-file=*.MID")
     add_custom_target(web DEPENDS dethrace)

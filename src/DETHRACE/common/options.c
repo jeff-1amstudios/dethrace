@@ -1615,6 +1615,12 @@ void DoOptions(void) {
             DoControlOptions();
             break;
         }
+#ifdef __EMSCRIPTEN__
+        // Closing the tab skips QuitGame. Graphics options already save on apply.
+        if (result == 0 || result == 2) {
+            SaveOptions();
+        }
+#endif
     }
     UnlockBunchOfFlics(1);
     PrintMemoryDump(0, "AFTER ENTERING OPTIONS");

@@ -83,8 +83,12 @@ cmake --build build-web --target run-web --parallel
 ```
 
 This places the ZIP in `build-web/` and the site in `build-web/site/`.
-The browser build uses SDL2 and software rendering. LAN multiplayer is unavailable,
-and changes to game settings last only until the page reloads.
+The browser build uses SDL2 and software rendering. LAN multiplayer is unavailable.
+
+The browser stores settings, key bindings and save files in IndexedDB. The original
+demo disables the Save and Load menus. Return to the same browser profile, hostname
+and port to reuse your settings. Clearing site data removes them. If browser storage
+is unavailable, you can still play with temporary settings.
 
 ## Running the game
 
